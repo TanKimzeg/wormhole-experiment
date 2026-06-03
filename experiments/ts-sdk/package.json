@@ -1,0 +1,23 @@
+{
+  "name": "wormhole-local-ts-sdk",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "attest": "tsx src/attest-eth-erc20-to-solana.ts",
+    "message": "tsx src/message-eth-to-solana.ts",
+    "transfer": "tsx src/transfer-eth-erc20-to-solana.ts",
+    "print:addrs": "tsx src/print-addresses.ts"
+  },
+  "dependencies": {
+    "@certusone/wormhole-sdk": "0.10.18",
+    "@improbable-eng/grpc-web-node-http-transport": "^0.15.0",
+    "@solana/spl-token": "^0.3.5",
+    "@solana/web3.js": "^1.66.2",
+    "dotenv": "16.0.3",
+    "ethers": "^5.6.8"
+  },
+  "devDependencies": {
+    "tsx": "^4.20.0",
+    "typescript": "^5.5.4"
+  }
+}

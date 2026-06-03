@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ETH 到 Solana 消息传递演示</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="ambient">
+      <div class="orb orb-a"></div>
+      <div class="orb orb-b"></div>
+      <div class="grid"></div>
+    </div>
+
+    <main class="page">
+      <header class="hero">
+        <div>
+          <p class="eyebrow">Wormhole 本地验证器</p>
+          <h1>ETH 到 Solana 消息传递</h1>
+          <p class="lede">
+            最小化的一次性演示：EVM 发出消息，Solana 接收并完成铸币。
+          </p>
+        </div>
+        <div class="hero-card">
+          <div class="hero-metric">
+            <span>演示状态</span>
+            <strong id="statusText">等待运行</strong>
+          </div>
+          <div class="hero-metric">
+            <span>运行方式</span>
+            <strong>本地</strong>
+          </div>
+          <div class="hero-metric">
+            <span>网络</span>
+            <strong>ETH / Solana</strong>
+          </div>
+          <div class="hero-actions">
+            <button class="run-btn" id="runDemo">运行演示</button>
+            <span class="status-pill" id="statusPill">未运行</span>
+          </div>
+          <p class="muted" id="statusTime">最近更新：-</p>
+        </div>
+      </header>
+
+      <section class="message-demo">
+        <div class="card">
+          <h3>消息传递演示</h3>
+          <p class="muted">输入任意字符串，脚本会在 EVM Core Bridge 发布消息并提交 VAA 到 Solana。</p>
+          <div class="message-form">
+            <label for="payloadInput">Payload 文本</label>
+            <input
+              id="payloadInput"
+              type="text"
+              maxlength="200"
+              placeholder="例如：hello wormhole"
+            />
+            <button class="run-btn" id="runMessage">提交消息</button>
+          </div>
+          <div class="cmd-block">
+            <button class="copy" data-copy="message">复制</button>
+            <pre class="code" id="messageCommands"></pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="flow">
+        <h2>消息流程</h2>
+        <div class="timeline" id="timeline"></div>
+      </section>
+
+      <section class="details">
+        <div class="card">
+          <h3>关键输出</h3>
+          <div class="kv" id="keyOutputs"></div>
+        </div>
+        <div class="card">
+          <h3>日志摘要</h3>
+          <pre class="code" id="logSummary"></pre>
+        </div>
+      </section>
+
+      <section class="commands">
+        <div class="card">
+          <h3>命令序列</h3>
+          <p class="muted">复制即可快速复现演示。</p>
+          <div class="cmd-block">
+            <button class="copy" data-copy="commands">复制</button>
+            <pre class="code" id="commands"></pre>
+          </div>
+        </div>
+      </section>
+
+      <section class="parse-demo">
+        <div class="card">
+          <h3>解析 PostedVAA Payload</h3>
+          <p class="muted">粘贴浏览器里复制的 base64 数据，一键解析 payload。</p>
+          <div class="parse-form">
+            <label for="vaaInput">PostedVAA Base64</label>
+            <textarea
+              id="vaaInput"
+              rows="5"
+              placeholder="例如：AAAB..."
+            ></textarea>
+            <button class="run-btn" id="parseVaa">解析 Payload</button>
+          </div>
+          <div class="kv" id="vaaOutputs"></div>
+        </div>
+      </section>
+
+      <section class="footer">
+        <p>用于一次端到端演示，如有重部署请更新数据。</p>
+      </section>
+    </main>
+
+    <script src="app.js"></script>
+  </body>
+</html>

@@ -1,0 +1,33 @@
+{
+  "status": "success",
+  "updatedAt": "2026/5/14 12:36:15",
+  "outputs": [
+    {
+      "label": "Message 序号",
+      "value": "0"
+    },
+    {
+      "label": "Message Payload",
+      "value": "AAAAAAAAAAA"
+    },
+    {
+      "label": "Posted VAA",
+      "value": "4SDxYJeLaKpB6M1Fa262eA5QvY4KWojw1n6C1FoKLm1F"
+    }
+  ],
+  "logs": [
+    "Message sequence: 0",
+    "Message payload: AAAAAAAAAAA",
+    "Posted VAA account: 4SDxYJeLaKpB6M1Fa262eA5QvY4KWojw1n6C1FoKLm1F"
+  ],
+  "commands": [
+    "bash solana-binary-deploy.bash",
+    "cd experiments/ts-sdk",
+    "yarn -s attest",
+    "yarn -s transfer"
+  ],
+  "messageCommands": [
+    "cd experiments/ts-sdk",
+    "PAYLOAD=\"AAAAAAAAAAA\" yarn -s message"
+  ]
+}

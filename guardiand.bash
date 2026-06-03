@@ -10,43 +10,50 @@ DOCKER_FLAGS="-p 7070:7070 -p 7071:7071 -p 6060:6060 -p 8999:8999/udp --add-host
 HOST="host.docker.internal"
 TERRAD_HOST="host.docker.internal"
 
+# Resolve local EVM Core Bridge address from Foundry broadcast output.
+# This avoids hardcoding a contract address that may not match the latest `yarn evm` deployment.
+INIT_EVM_CHAIN_ID="${INIT_EVM_CHAIN_ID:-1337}"
+CORE_BROADCAST_FILE="wormhole/ethereum/broadcast/DeployCore.s.sol/${INIT_EVM_CHAIN_ID}/run-latest.json"
 
+ETH_CONTRACT="${EVM_CORE_BRIDGE:-}"
+if [ -z "${ETH_CONTRACT}" ] && [ -f "${CORE_BROADCAST_FILE}" ]; then
+    ETH_CONTRACT=$(jq -r '.returns.deployedAddress.value // empty' "${CORE_BROADCAST_FILE}")
+fi
+
+# Fallback to previous default (may be stale if deployments changed).
+ETH_CONTRACT="${ETH_CONTRACT:-0xC89Ce4735882C9F0f0FE26686c53074E09B0D550}"
+
+
+# NOTE: guardiand:v2.23.11 in --unsafeDevMode expects many chain RPC flags.
+# For our local validator, we only need:
+# - EVM (eth) watcher pointing at local Ganache
+# - Solana watcher pointing at local solana-test-validator
+# Everything else is explicitly disabled via "--*RPC none".
 docker run --rm --name guardiand $DOCKER_FLAGS --hostname guardian-0 --cap-add=IPC_LOCK "$DOCKER_IMAGE" node \
-    --unsafeDevMode --guardianKey /bridge.key --publicRPC "[::]:7070" --publicWeb "[::]:7071" --publicGRPCSocket /publicGRPC.sock --adminSocket /admin.sock --dataDir /data \
-    --ethRPC ws://$HOST:8545 \
-    --ethContract "0xC89Ce4735882C9F0f0FE26686c53074E09B0D550" \
-    --bscRPC ws://$HOST:8546 \
-    --bscContract "0xC89Ce4735882C9F0f0FE26686c53074E09B0D550" \
-    --baseRPC ws://$HOST:8546 \
-    --baseContract "0xC89Ce4735882C9F0f0FE26686c53074E09B0D550" \
-    --polygonRPC ws://$HOST:8545 \
-    --avalancheRPC ws://$HOST:8545 \
-    --arbitrumRPC ws://$HOST:8545 \
-    --optimismContract "" \
-    --optimismRPC ws://$HOST:8545 \
-    --auroraRPC ws://$HOST:8545 \
-    --fantomRPC ws://$HOST:8545 \
-    --oasisRPC ws://$HOST:8545 \
-    --karuraRPC ws://$HOST:8545 \
-    --acalaRPC ws://$HOST:8545 \
-    --klaytnRPC ws://$HOST:8545 \
-    --celoRPC ws://$HOST:8545 \
-    --moonbeamRPC ws://$HOST:8545 \
-    --neonRPC ws://$HOST:8545 \
-    --terraWS ws://$HOST:8545 \
-    --terra2WS ws://$HOST:8545 \
-    --terraLCD https://$TERRAD_HOST:1317 \
-    --terra2LCD http://$HOST:1317  \
-    --terraContract terra18vd8fpwxzck93qlwghaj6arh4p7c5n896xzem5 \
-    --terra2Contract terra18vd8fpwxzck93qlwghaj6arh4p7c5n896xzem5 \
+    --unsafeDevMode \
+    --guardianKey /bridge.key \
+    --publicRPC "0.0.0.0:7070" \
+    --publicWeb "0.0.0.0:7071" \
+    --publicGRPCSocket /publicGRPC.sock \
+    --adminSocket /admin.sock \
+    --dataDir /data \
+    --ethRPC "ws://${HOST}:8545" \
+    --ethContract "${ETH_CONTRACT}" \
+    --bscRPC none \
+    --polygonRPC none \
+    --avalancheRPC none \
+    --klaytnRPC none \
+    --celoRPC none \
+    --moonbeamRPC none \
+    --arbitrumRPC none \
+    --optimismRPC none \
+    --baseRPC none \
+    --oasisRPC none \
+    --auroraRPC none \
+    --fantomRPC none \
+    --karuraRPC none \
+    --acalaRPC none \
+    --neonRPC none \
+    --sepoliaRPC none \
     --solanaContract Bridge1p5gheXUvJ6jGWGeCsgPKgnE3YgdGKRVCMY9o \
-    --pythnetContract Bridge1p5gheXUvJ6jGWGeCsgPKgnE3YgdGKRVCMY9o \
-    --solanaRPC http://$HOST:8899 \
-    --algorandIndexerRPC ws://$HOST:8545 \
-    --algorandIndexerToken "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" \
-    --algorandAlgodToken "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa" \
-    --algorandAlgodRPC https://$HOST:4001 \
-    --algorandAppID "4" \
-    --aptosRPC http://$HOST:8080 \
-    --aptosAccount "de0036a9600559e295d5f6802ef6f3f802f510366e0c23912b0655d972166017" \
-    --aptosHandle "0xde0036a9600559e295d5f6802ef6f3f802f510366e0c23912b0655d972166017::state::WormholeMessageHandle" \
+    --solanaRPC "http://${HOST}:8899"

@@ -11,7 +11,7 @@
         "solana": "npm run setup && bash solana-binary-deploy.bash",
         "aptos": "npm run setup && bash aptos.bash",
         "cleanup": "npx pm2 kill",
-        "start": "yarn setup && yarn evm && yarn solana && yarn wormhole"
+        "start": "yarn setup && yarn wormhole && yarn evm && yarn solana"
     },
     "keywords": [],
     "license": "MIT",
